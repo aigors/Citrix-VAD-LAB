@@ -17,7 +17,7 @@ vsphere_timezone = 20
 
 #vSphere 8 hardware options (all optional)
 #vm_hardware_version = 20    #20 = vSphere 8.0, 21 = vSphere 8.0 U2+
-#vm_efi_secure_boot  = true  #only applied to EFI templates
+#vm_efi_secure_boot  = true  #default: same as the template
 #vm_vtpm             = true  #needs EFI + a key provider configured in vCenter
 #vsphere_customize_timeout = 30
 
@@ -35,3 +35,5 @@ domain_user     = "mydomainadmin"
 domain_password = "supersecret"
 domain          = "mydomain.local"
 #domain_ou      = "OU=Citrix,DC=mydomain,DC=local"
+#Only if DHCP does not hand out the domain DNS servers
+#dns_servers    = ["192.168.1.10"]

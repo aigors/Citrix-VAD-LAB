@@ -3,6 +3,7 @@
   roles:
    - enablerdp
    - base
+   - { role: media, when: media_copy is defined }
 
 - hosts: ddc
   roles:

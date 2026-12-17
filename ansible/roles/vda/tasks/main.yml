@@ -19,17 +19,36 @@
     state: directory
 
 - name: Install VDA Components
-  win_package:
-    path: "{{ citrix_path }}\\x64\\XenDesktop Setup\\XenDesktopVdaSetup.exe"
-    arguments: /quiet /optimize /components vda /controllers '{{ hostvars[groups['ddc.0'][0]]['ansible_hostname'] }},{{ hostvars[groups['ddc.1'][0]]['ansible_hostname'] }}' /enable_remote_assistance /enable_hdx_ports /enable_real_time_transport /virtualmachine /noreboot /noresume /logpath 'C:\Logs' /masterimage
-    state: present
-    expected_return_code: [0, 3, 3010]
-    creates_service: BrokerAgent
-  register: ddc_install
+  block:
+    - win_package:
+        path: "{{ citrix_path }}\\x64\\XenDesktop Setup\\XenDesktopVdaSetup.exe"
+        arguments: /quiet /optimize /components vda /controllers '{{ hostvars[groups['ddc.0'][0]]['ansible_fqdn'] }},{{ hostvars[groups['ddc.1'][0]]['ansible_fqdn'] }}' /enable_remote_assistance /enable_hdx_ports /enable_real_time_transport /virtualmachine /noreboot /noresume /logpath 'C:\Logs' /masterimage
+        state: present
+        expected_return_code: [0, 3, 3010]
+        creates_service: BrokerAgent
+      register: ddc_install
+  rescue:
+    # The installer exits with code 14 when Windows has a pending restart
+    - debug:
+          msg: 'Going to reboot and try again'
+    - win_reboot:
+    - win_package:
+        path: "{{ citrix_path }}\\x64\\XenDesktop Setup\\XenDesktopVdaSetup.exe"
+        arguments: /quiet /optimize /components vda /controllers '{{ hostvars[groups['ddc.0'][0]]['ansible_fqdn'] }},{{ hostvars[groups['ddc.1'][0]]['ansible_fqdn'] }}' /enable_remote_assistance /enable_hdx_ports /enable_real_time_transport /virtualmachine /noreboot /noresume /logpath 'C:\Logs' /masterimage
+        state: present
+        expected_return_code: [0, 3, 3010]
+        creates_service: BrokerAgent
+      register: ddc_install
 
 - name: Reboot after VDA
   win_reboot:
   when: ddc_install.changed
+
+# Left behind only when the installer needs a second pass after the restart
+- name: Look for a pending VDA resume
+  win_stat:
+    path: C:\ProgramData\Citrix\XenDesktopSetup\XenDesktopVdaSetup.exe
+  register: vda_resume_setup
 
 - name: Resume VDA Install
   win_package:
@@ -37,7 +56,7 @@
     state: present
     expected_return_code: [0, 3, 3010]
     creates_service: BrokerAgent
-  when: ddc_install.changed
+  when: ddc_install.changed and vda_resume_setup.stat.exists
   register: ddc_resume
 
 - name: Reboot after vda install

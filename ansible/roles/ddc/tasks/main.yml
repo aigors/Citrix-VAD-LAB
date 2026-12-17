@@ -21,14 +21,27 @@
     state: directory
 
 - name: Install DDC Components
-  win_package:
-    path: "{{ citrix_path }}\\x64\\XenDesktop Setup\\XenDesktopServerSetup.exe"
-    arguments: /components controller,desktopstudio /configure_firewall /nosql /noreboot /quiet /logpath C:\Logs /IGNORE_HW_CHECK_FAILURE
-    #arguments: /components controller,desktopstudio /configure_firewall /nosql /noreboot /quiet /logpath C:\Logs
-    state: present
-    expected_return_code: [0, 3, 3010]
-    creates_path: C:\Program Files\Citrix\Desktop Studio
-  register: ddc_install
+  block:
+    - win_package:
+        path: "{{ citrix_path }}\\x64\\XenDesktop Setup\\XenDesktopServerSetup.exe"
+        arguments: /components controller,desktopstudio,webstudio /configure_firewall /nosql /noreboot /quiet /logpath C:\Logs /IGNORE_HW_CHECK_FAILURE
+        #arguments: /components controller,desktopstudio /configure_firewall /nosql /noreboot /quiet /logpath C:\Logs
+        state: present
+        expected_return_code: [0, 3, 3010]
+        creates_path: C:\Program Files\Citrix\Desktop Studio
+      register: ddc_install
+  rescue:
+    # The installer exits with code 14 when Windows has a pending restart
+    - debug:
+          msg: 'Going to reboot and try again'
+    - win_reboot:
+    - win_package:
+        path: "{{ citrix_path }}\\x64\\XenDesktop Setup\\XenDesktopServerSetup.exe"
+        arguments: /components controller,desktopstudio,webstudio /configure_firewall /nosql /noreboot /quiet /logpath C:\Logs /IGNORE_HW_CHECK_FAILURE
+        state: present
+        expected_return_code: [0, 3, 3010]
+        creates_path: C:\Program Files\Citrix\Desktop Studio
+      register: ddc_install
 
 - name: Reboot after DDC
   win_reboot:
