@@ -48,7 +48,7 @@
 
  .EXAMPLE
    .\MultiServerFirstGroupMember.ps1 -HostbaseUrl "http://storefront.example.com" -SiteId 1 -Farmtype XenApp -FarmServers "XDServer1","XDServer2" -StoreVirtualPath "/Citrix/Store" -LoadbalanceServers $true `
-   -GatewayUrl https://mygateway.com -GatewayCallbackUrl https://mygateway.com/CitrixAuthService/AuthService.asmx -GatewaySTAUrls https://xdc01.com/scripts/ctxa.dll -GatewayName "NSG1"
+   -GatewayUrl https://mygateway.com -GatewayCallbackUrl https://mygateway.com/CitrixAuthService/AuthService.asmx -GatewaySTAUrls https://xdc01.com/scripts/ctxsta.dll -GatewayName "NSG1"
 
    The example creates a new deployment using the host name of the local server. A single store will be created with resources from XDServer1 and XDServer2.
    The servers will be load balanced and remote access will be enabled via "mygateway.com". The server will start the server group joining process and wait for the second server.

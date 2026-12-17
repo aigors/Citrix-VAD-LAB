@@ -3,5 +3,5 @@ FarmServers: "{{ hostvars[groups['ddc.0'][0]]['ansible_fqdn'] }},{{ hostvars[gro
 StoreVirtualPath: /Citrix/Store
 TransportType: HTTP
 GatewayUrl: https://mycitrix.myexternal.com
-GatewaySTAUrls: http://{{ hostvars[groups['ddc.0'][0]]['ansible_fqdn'] }}/scripts/ctxa.dll,http://{{ hostvars[groups['ddc.1'][0]]['ansible_fqdn'] }}/scripts/ctxa.dll
+GatewaySTAUrls: http://{{ hostvars[groups['ddc.0'][0]]['ansible_fqdn'] }}/scripts/ctxsta.dll,http://{{ hostvars[groups['ddc.1'][0]]['ansible_fqdn'] }}/scripts/ctxsta.dll
 GatewayName: NSG1

@@ -373,6 +373,7 @@ Il comando cancella **per sempre** le VM, database compresi. Gli account compute
 | Il programma Citrix esce con codice 14 | riavvio di Windows in sospeso | i ruoli riavviano e riprovano; altrimenti riavvia il server e rilancia |
 | I controller non raggiungono SQL Server | TCP disattivato, predefinito nella Developer Edition | controlla che la porta 1433 sia attiva in SQL Server Configuration Manager |
 | Il nome di un server non si risolve | record DNS non registrato | su quel server lancia `Register-DnsClient` |
+| Da un Gateway si vedono le risorse, ma non si aprono | indirizzo del servizio ticket (STA) errato nelle installazioni precedenti | in StoreFront usa `http://<ddc>/scripts/ctxsta.dll` per ogni controller e propaga le modifiche |
 | Il desktop non è disponibile | VDA non registrato | controlla i controller e il servizio `Citrix Desktop Service` sul VDA |
 
 ### Recuperare una VM senza ricrearla
@@ -411,7 +412,7 @@ Con queste versioni i controller sono attivi, il VDA si registra e un utente ric
 
 ### Non ancora provato
 
-- apertura di una sessione desktop completa;
+- apertura del desktop completo: è stata aperta solo un’applicazione pubblicata, passando da un NetScaler Gateway;
 - installazione in un’unica corsa, partendo da VM vuote;
 - cloni collegati, vTPM e cambio della versione hardware su un vCenter reale;
 - `terraform-inventory`, `playbook-async.yml` e Windows Server 2022;
