@@ -1,0 +1,28 @@
+---
+# Optional: copies the installation media locally with a dedicated share account.
+# Needed when the domain account cannot read the share, e.g. a NAS outside the domain.
+- name: Copy media from share
+  ansible.windows.win_powershell:
+    script: |
+      param($Src, $Dest)
+      $ErrorActionPreference = 'Stop'
+      $cred = New-Object pscredential($env:MEDIA_USER, (ConvertTo-SecureString $env:MEDIA_PASSWORD -AsPlainText -Force))
+      New-PSDrive -Name Media -PSProvider FileSystem -Root $Src -Credential $cred | Out-Null
+      try {
+          robocopy $Src $Dest /E /R:3 /W:10 /MT:8 /NP /NFL /NDL /NJH
+          $rc = $LASTEXITCODE
+      }
+      finally { Remove-PSDrive Media -Force }
+      # robocopy: 0 = nothing to do, 1-7 = copied, 8 and above = errors
+      $Ansible.Changed = ($rc -band 1) -eq 1
+      if ($rc -ge 8) { throw "robocopy failed with exit code $rc" }
+    parameters:
+      Src: "{{ item.src }}"
+      Dest: "{{ item.dest }}"
+  environment:
+    MEDIA_USER: "{{ media_user }}"
+    MEDIA_PASSWORD: "{{ media_password }}"
+  loop: "{{ media_copy }}"
+  loop_control:
+    label: "{{ item.src }}"
+  when: item.groups | intersect(group_names) | length > 0

@@ -4,6 +4,10 @@
     state: disabled
     profiles:
     - Domain
+# Freshly joined clones do not always register their A record on their own
+- name: Register DNS name
+  win_shell: Register-DnsClient
+  changed_when: false
 # - name: Enable Local Administrator
 #   win_user:
 #     name: administrator

@@ -42,8 +42,12 @@ locals {
 
   # Windows Server 2022/2025 templates on vSphere 8 are normally EFI. The clone
   # must use the same firmware as the template or the guest will not boot.
-  firmware                = local.template.firmware
-  efi_secure_boot_enabled = local.firmware == "efi" ? var.vm_efi_secure_boot : false
+  firmware = local.template.firmware
+  efi_secure_boot_enabled = (
+    local.firmware != "efi" ? false :
+    var.vm_efi_secure_boot != null ? var.vm_efi_secure_boot :
+    local.template.efi_secure_boot_enabled
+  )
 }
 
 resource "vsphere_virtual_machine" "ddc" {
@@ -99,7 +103,9 @@ resource "vsphere_virtual_machine" "ddc" {
         time_zone             = var.vsphere_timezone
       }
 
-      network_interface {}
+      network_interface {
+        dns_server_list = var.dns_servers
+      }
     }
   }
 }
@@ -157,7 +163,9 @@ resource "vsphere_virtual_machine" "storefront" {
         time_zone             = var.vsphere_timezone
       }
 
-      network_interface {}
+      network_interface {
+        dns_server_list = var.dns_servers
+      }
     }
   }
 }
@@ -214,7 +222,9 @@ resource "vsphere_virtual_machine" "sql" {
         time_zone             = var.vsphere_timezone
       }
 
-      network_interface {}
+      network_interface {
+        dns_server_list = var.dns_servers
+      }
     }
   }
 }
@@ -272,7 +282,9 @@ resource "vsphere_virtual_machine" "vda" {
         time_zone             = var.vsphere_timezone
       }
 
-      network_interface {}
+      network_interface {
+        dns_server_list = var.dns_servers
+      }
     }
   }
 }

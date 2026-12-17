@@ -13,6 +13,16 @@ ansible_become: false
 citrix_path: \\mynas\isos\Citrix\Citrix_Virtual_Apps_and_Desktops_7_1906_2
 sql_path: \\mynas\isos\Microsoft\SQL\en_sql_server_2017_standard_x64_dvd_11294407
 
+#Optional: if the domain account cannot read the share (e.g. a NAS outside the domain) copy
+#the media to each server with a share account and point the paths above to the local copy
+#citrix_path: C:\Media\Citrix
+#sql_path: C:\Media\SQL
+#media_user: mynas\readonly
+#media_password: mysharepassword
+#media_copy:
+#  - { src: '\\mynas\isos\Citrix\CVAD_2507', dest: 'C:\Media\Citrix', groups: [ddc, storefront, sql, vda] }
+#  - { src: '\\mynas\isos\Microsoft\SQL2019', dest: 'C:\Media\SQL', groups: [sql] }
+
 #Admin Group to add to CVAD site
 AdminGroup: mydomain\domain admins
 

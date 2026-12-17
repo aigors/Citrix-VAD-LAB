@@ -75,9 +75,9 @@ variable "vm_hardware_version" {
 }
 
 variable "vm_efi_secure_boot" {
-  description = "Enable UEFI Secure Boot (only applied when the template uses EFI firmware)"
+  description = "UEFI Secure Boot, only applied when the template uses EFI firmware. null keeps the template's setting"
   type        = bool
-  default     = false
+  default     = null
 }
 
 variable "vm_vtpm" {
@@ -122,6 +122,12 @@ variable "domain_password" {
 variable "domain" {
   description = "Domain to join"
   type        = string
+}
+
+variable "dns_servers" {
+  description = "DNS servers for the deployed machines. Leave empty when DHCP already hands out the domain DNS"
+  type        = list(string)
+  default     = []
 }
 
 variable "domain_ou" {

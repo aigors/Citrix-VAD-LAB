@@ -34,7 +34,6 @@
     - Web-Mgmt-Console
     - Web-Mgmt-Compat
     - Web-Metabase
-    - Web-Lgcy-Mgmt-Console
     - Web-Lgcy-Scripting
     - Web-WMI
     - Web-Scripting-Tools
@@ -50,9 +49,17 @@
     state: present
   register: win_feature
 
+# The IIS 6 management console was removed in Windows Server 2025 (build 26100)
+- name: Install IIS 6 Management Console
+  win_feature:
+    name: Web-Lgcy-Mgmt-Console
+    state: present
+  register: win_feature_iis6
+  when: ansible_distribution_version is version('10.0.26100', '<')
+
 - name: Reboot if features require
   win_reboot:
-  when: win_feature.reboot_required
+  when: win_feature.reboot_required or (win_feature_iis6.reboot_required | default(false))
 
 - name: Create Log Folder
   win_file:

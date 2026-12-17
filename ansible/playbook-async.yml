@@ -8,6 +8,10 @@
     - name: Base Config
       include_role:
         name: base
+    - name: Copy media
+      include_role:
+        name: media
+      when: media_copy is defined
     - name: DDC Install
       include_role:
         name: ddc
