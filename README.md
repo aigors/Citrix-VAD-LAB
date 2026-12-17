@@ -1,6 +1,8 @@
 # Citrix Virtual Apps and Desktop vCenter Lab Deploy
 Uses Terraform and Ansible to deploy a fully functional CVAD environment. Many of the scripts used are thanks to [Dennis Span](https://dennisspan.com) and his fantastic blog.
 
+📖 Italian user guide: [docs/GUIDA.it.md](docs/GUIDA.it.md)
+
 ## What it does
 
 Deploys the following:
